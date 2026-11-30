@@ -106,6 +106,14 @@ function settings() {
     <label>Ruhiger Modus (keine Animationen, sanfte Farben) <input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>
     <label>Aufgaben pro Runde <input type="range" id="qpr" min="4" max="15" step="1" value="${s.questionsPerRound}"> <span id="qprv">${s.questionsPerRound}</span></label>
     <p class="sub" style="margin-top:20px">Einstellungen werden nur auf diesem Tablet gespeichert.</p>
+    <div class="reset">
+      <button class="big-btn danger" id="reset">Sterne und Squishies zurücksetzen</button>
+      <div id="resetAsk" hidden>
+        <p><b>Wirklich?</b> Alle Sterne, Squishies und der Übungsfortschritt werden gelöscht. Name und Einstellungen bleiben.</p>
+        <button class="big-btn danger" id="resetYes">Ja, alles auf 0</button>
+        <button class="big-btn" id="resetNo">Abbrechen</button>
+      </div>
+    </div>
   </div>`;
   const bind = (id, key, conv) => app.querySelector('#' + id).oninput = e => {
     s[key] = conv(e.target); save(state); applySettings();
@@ -117,6 +125,15 @@ function settings() {
   bind('calm', 'calm', el => el.checked);
   bind('easy', 'showEasy', el => el.checked);
   bind('syl', 'silben', el => el.value);
+  // Zurücksetzen mit Nachfrage auf der Seite (kein Browser-Dialog)
+  const ask = app.querySelector('#resetAsk'), resetBtn = app.querySelector('#reset');
+  resetBtn.onclick = () => { ask.hidden = false; resetBtn.hidden = true; };
+  app.querySelector('#resetNo').onclick = () => { ask.hidden = true; resetBtn.hidden = false; };
+  app.querySelector('#resetYes').onclick = () => {
+    state.stars = 0; state.owned = []; state.topics = {};
+    save(state); applySettings();
+    ask.innerHTML = '<p>✅ Alles ist wieder auf 0.</p>';
+  };
   bind('qpr', 'questionsPerRound', el => +el.value);
 }
 

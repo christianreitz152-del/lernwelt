@@ -103,3 +103,4 @@ main { padding: 12px 20px 40px; max-width: 900px; margin: 0 auto; }
 .syl-a { color: #1d4ed8; }
 .syl-b { color: #dc2626; }
 body.calm .syl-a { color: #2b59a8; } body.calm .syl-b { color: #b0413e; }
+.reset { margin-top: 24px; border-top: 1px solid #eee; padding-top: 8px; } .big-btn.danger { background: #d63031; font-size: 1rem; }
