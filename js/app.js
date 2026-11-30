@@ -92,7 +92,7 @@ function settings() {
   app.innerHTML = `<div class="card settings">
     <label>Name <input id="nm" class="name-input small" maxlength="20" value="${state.name || ''}"></label>
     <label>Schriftgröße <input type="range" id="fs" min="0.8" max="1.6" step="0.1" value="${s.fontScale}"></label>
-    <label>Aufgaben vorlesen <input type="checkbox" id="ra" ${s.readAloud ? 'checked' : ''}></label>
+    <label>Aufgaben automatisch vorlesen (sonst nur mit der Taste 🔊) <input type="checkbox" id="ra" ${s.readAloud ? 'checked' : ''}></label>
     <label>Ruhiger Modus (keine Animationen, sanfte Farben) <input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>
     <label>Aufgaben pro Runde <input type="range" id="qpr" min="4" max="15" step="1" value="${s.questionsPerRound}"> <span id="qprv">${s.questionsPerRound}</span></label>
     <p class="sub" style="margin-top:20px">Einstellungen werden nur auf diesem Tablet gespeichert.</p>

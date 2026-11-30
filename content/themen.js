@@ -44,12 +44,12 @@ export const themen = [
   {
     id: 'lesesatz', fach: 'lesen', emoji: '📝', title: 'Sätze verstehen', sub: 'Lies und antworte',
     tasks: [
-      q('<i>Tim hat einen roten Ball.</i><br>Welche Farbe hat der Ball?', 'rot', ['rot', 'blau', 'grün', 'gelb'], 'Lies den Satz. Welche Farbe hat der Ball?'),
-      q('<i>Die Katze schläft auf dem Sofa.</i><br>Wo schläft die Katze?', 'auf dem Sofa', ['auf dem Sofa', 'im Bett', 'im Garten'], 'Lies den Satz. Wo schläft die Katze?'),
-      q('<i>Lena isst einen Apfel.</i><br>Was isst Lena?', 'einen Apfel', ['einen Apfel', 'eine Banane', 'ein Brot'], 'Lies den Satz. Was isst Lena?'),
-      q('<i>Am Montag geht Ben zum Schwimmen.</i><br>Wann geht Ben schwimmen?', 'am Montag', ['am Montag', 'am Freitag', 'am Sonntag'], 'Lies den Satz. Wann geht Ben schwimmen?'),
-      q('<i>Oma backt einen Kuchen.</i><br>Wer backt?', 'Oma', ['Oma', 'Opa', 'Mama'], 'Lies den Satz. Wer backt?'),
-      q('<i>Der Hund bellt laut.</i><br>Wer bellt?', 'der Hund', ['der Hund', 'die Katze', 'der Vogel'], 'Lies den Satz. Wer bellt?'),
+      q('<i>Tim hat einen roten Ball.</i><br>Welche Farbe hat der Ball?', 'rot', ['rot', 'blau', 'grün', 'gelb']),
+      q('<i>Die Katze schläft auf dem Sofa.</i><br>Wo schläft die Katze?', 'auf dem Sofa', ['auf dem Sofa', 'im Bett', 'im Garten']),
+      q('<i>Lena isst einen Apfel.</i><br>Was isst Lena?', 'einen Apfel', ['einen Apfel', 'eine Banane', 'ein Brot']),
+      q('<i>Am Montag geht Ben zum Schwimmen.</i><br>Wann geht Ben schwimmen?', 'am Montag', ['am Montag', 'am Freitag', 'am Sonntag']),
+      q('<i>Oma backt einen Kuchen.</i><br>Wer backt?', 'Oma', ['Oma', 'Opa', 'Mama']),
+      q('<i>Der Hund bellt laut.</i><br>Wer bellt?', 'der Hund', ['der Hund', 'die Katze', 'der Vogel']),
     ],
   },
   {
