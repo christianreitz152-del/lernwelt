@@ -49,6 +49,8 @@ function home() {
   };
   app.innerHTML = faecher.map(f => `<h2 class="fach">${f.title}</h2>
     <div class="grid">${themen.filter(t => t.fach === f.id).map(tile).join('')}</div>`).join('');
+  if (!state.settings.showEasy) app.innerHTML = faecher.filter(f => themen.some(t => t.fach === f.id && !t.leicht)).map(f => `<h2 class="fach">${f.title}</h2>
+    <div class="grid">${themen.filter(t => t.fach === f.id && !t.leicht).map(tile).join('')}</div>`).join('');
   app.querySelectorAll('.tile').forEach(b => b.onclick = () => play(themen.find(t => t.id === b.dataset.id)));
 }
 
@@ -93,6 +95,7 @@ function settings() {
     <label>Name <input id="nm" class="name-input small" maxlength="20" value="${state.name || ''}"></label>
     <label>Schriftgröße <input type="range" id="fs" min="0.8" max="1.6" step="0.1" value="${s.fontScale}"></label>
     <label>Aufgaben automatisch vorlesen (sonst nur mit der Taste 🔊) <input type="checkbox" id="ra" ${s.readAloud ? 'checked' : ''}></label>
+    <label>Leichte Aufwärm-Übungen zeigen (Klasse 1–2) <input type="checkbox" id="easy" ${s.showEasy ? 'checked' : ''}></label>
     <label>Ruhiger Modus (keine Animationen, sanfte Farben) <input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>
     <label>Aufgaben pro Runde <input type="range" id="qpr" min="4" max="15" step="1" value="${s.questionsPerRound}"> <span id="qprv">${s.questionsPerRound}</span></label>
     <p class="sub" style="margin-top:20px">Einstellungen werden nur auf diesem Tablet gespeichert.</p>
@@ -105,6 +108,7 @@ function settings() {
   bind('fs', 'fontScale', el => +el.value);
   bind('ra', 'readAloud', el => el.checked);
   bind('calm', 'calm', el => el.checked);
+  bind('easy', 'showEasy', el => el.checked);
   bind('qpr', 'questionsPerRound', el => +el.value);
 }
 

@@ -1,5 +1,6 @@
 // Übungstyp: Frage + mehrere Antwortknöpfe. Jede Aufgabe hat
-// { prompt, say?, answer, options } – options enthält die richtige Antwort.
+// { prompt, say?, answer, options, optionSay? } – options enthält die richtige Antwort.
+// optionSay: { Antwort: 'so wird sie vorgelesen' } für Fälle wie Buchstaben oder Zeichen.
 import { speak, speakAll, stopSpeaking } from '../speech.js';
 
 export function runRound({ root, tasks, settings, onFinish }) {
@@ -13,22 +14,30 @@ export function runRound({ root, tasks, settings, onFinish }) {
       <div class="card">
         <button class="speak-btn" aria-label="Frage und Antworten vorlesen">🔊 Vorlesen</button>
         <div class="question">${t.prompt}</div>
-        <div class="answers">
-          ${options.map(o => `<button class="answer">${o}</button>`).join('')}
+        <div class="answers ${options.some(o => stripTags(String(o)).length > 16) ? 'wide' : ''}">
+          ${options.map((o, k) => `<div class="answer-wrap">
+            <button class="answer" data-k="${k}">${o}</button>
+            <button class="answer-speak" data-k="${k}" aria-label="Antwort vorlesen">🔊</button></div>`).join('')}
         </div>
         <div class="feedback" aria-live="polite"></div>
       </div>`;
     const sayText = t.say || stripTags(t.prompt);
     const answerBtns = [...root.querySelectorAll('.answer')];
+    const spoken = k => (t.optionSay && t.optionSay[options[k]]) || stripTags(String(options[k]));
     const clearHl = () => answerBtns.forEach(b => b.classList.remove('reading'));
     // Eine Taste liest Frage und alle Antwortmöglichkeiten vor.
     // Die gerade vorgelesene Antwort wird markiert, damit Wort und Klang zusammenpassen.
     const readAll = () => speakAll([
       { text: sayText, onstart: clearHl },
       { text: 'Die Antworten sind:' },
-      ...answerBtns.map(b => ({ text: stripTags(b.innerHTML), onstart: () => { clearHl(); b.classList.add('reading'); } })),
+      ...answerBtns.map((b, k) => ({ text: spoken(k), onstart: () => { clearHl(); b.classList.add('reading'); } })),
     ], clearHl);
     root.querySelector('.speak-btn').onclick = readAll;
+    // Kleine Taste neben jeder Antwort: liest nur diese eine Antwort vor.
+    root.querySelectorAll('.answer-speak').forEach(sb => sb.onclick = () => {
+      const b = answerBtns[+sb.dataset.k];
+      speakAll([{ text: spoken(+sb.dataset.k), onstart: () => { clearHl(); b.classList.add('reading'); } }], clearHl);
+    });
     if (settings.readAloud) readAll();
 
     let firstTry = true;
@@ -36,7 +45,7 @@ export function runRound({ root, tasks, settings, onFinish }) {
       btn.onclick = () => {
         stopSpeaking(); clearHl();
         const fb = root.querySelector('.feedback');
-        if (String(btn.textContent) === String(t.answer)) {
+        if (String(options[+btn.dataset.k]) === String(t.answer)) {
           btn.classList.add('correct');
           if (firstTry) correct++;
           fb.textContent = pick(['Super! 🎉', 'Richtig! ⭐', 'Klasse! 💪', 'Genau! 🌟']);

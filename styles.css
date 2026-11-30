@@ -93,3 +93,9 @@ main { padding: 12px 20px 40px; max-width: 900px; margin: 0 auto; }
 .speak-btn { font: inherit; font-size: 1.2rem; padding: 12px 28px; border: none; border-radius: 30px; background: #ffeaa7; color: var(--text); cursor: pointer; box-shadow: 0 3px 0 #e6c96b; }
 .speak-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e6c96b; }
 .answer.reading { border-color: #fdcb6e; background: #fff8e1; }
+.answer-wrap { position: relative; display: flex; }
+.answer-wrap .answer { flex: 1; padding-right: 56px; }
+.answer-speak { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: none; background: #fff3c4; font-size: 1.1rem; cursor: pointer; }
+.answers.wide { grid-template-columns: 1fr; }
+.question .text { font-size: 1.3rem; line-height: 1.6; text-align: left; background: #fffaf0; border-radius: 16px; padding: 16px 20px; margin-bottom: 16px; }
+.question b { white-space: nowrap; }
