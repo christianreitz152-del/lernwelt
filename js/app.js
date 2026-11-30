@@ -2,7 +2,7 @@ import { load, save } from './storage.js';
 import { themen, faecher } from '../content/themen.js';
 import { generators } from './generators.js';
 import { runRound } from './exercises/multipleChoice.js';
-import { speak, stopSpeaking } from './speech.js';
+import { speak, stopSpeaking, setVoice, setRate, germanVoices, onVoicesChanged } from './speech.js';
 import { squishies, seltenheit, tueten } from '../content/squishies.js';
 const WUNDERTUETE_PREIS = tueten[0].preis;
 import { squishySvg } from './squishyArt.js';
@@ -13,6 +13,8 @@ const homeBtn = document.getElementById('homeBtn');
 const title = document.getElementById('title');
 
 function applySettings() {
+  setVoice(state.settings.voice);
+  setRate(state.settings.rate);
   document.documentElement.style.setProperty('--font-scale', state.settings.fontScale);
   document.body.classList.toggle('calm', state.settings.calm);
   document.getElementById('starCount').textContent = state.stars;
@@ -95,6 +97,10 @@ function settings() {
   app.innerHTML = `<div class="card settings">
     <label>Name <input id="nm" class="name-input small" maxlength="20" value="${state.name || ''}"></label>
     <label>Schriftgröße <input type="range" id="fs" min="0.8" max="1.6" step="0.1" value="${s.fontScale}"></label>
+    <label>Stimme <span class="voice-row">
+      <select id="voice" class="name-input small"></select>
+      <button class="speak-btn" id="voiceTest" type="button">▶️ Probe</button></span></label>
+    <label>Vorlese-Tempo <input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${s.rate}"></label>
     <label>Aufgaben automatisch vorlesen (sonst nur mit der Taste 🔊) <input type="checkbox" id="ra" ${s.readAloud ? 'checked' : ''}></label>
     <label>Silbenschrift (Silben blau und rot)
       <select id="syl" class="name-input small">
@@ -125,6 +131,18 @@ function settings() {
   bind('calm', 'calm', el => el.checked);
   bind('easy', 'showEasy', el => el.checked);
   bind('syl', 'silben', el => el.value);
+  // Stimmen dieses Geräts anbieten
+  const voiceSel = app.querySelector('#voice');
+  const fillVoices = () => {
+    const vs = germanVoices();
+    voiceSel.innerHTML = `<option value="">Standard</option>` + vs.map(v =>
+      `<option value="${esc(v.name)}" ${v.name === s.voice ? 'selected' : ''}>${esc(v.name)}${v.localService ? '' : ' (online)'}</option>`).join('');
+  };
+  fillVoices(); onVoicesChanged(() => voiceSel.isConnected && fillVoices());
+  voiceSel.onchange = () => { s.voice = voiceSel.value; save(state); applySettings(); speak('Hallo! So klinge ich.'); };
+  bind('rate', 'rate', el => +el.value);
+  app.querySelector('#rate').onchange = () => speak('So schnell lese ich vor.');
+  app.querySelector('#voiceTest').onclick = e => { e.preventDefault(); speak('Hallo! Ich lese dir die Aufgaben vor.'); };
   // Zurücksetzen mit Nachfrage auf der Seite (kein Browser-Dialog)
   const ask = app.querySelector('#resetAsk'), resetBtn = app.querySelector('#reset');
   resetBtn.onclick = () => { ask.hidden = false; resetBtn.hidden = true; };

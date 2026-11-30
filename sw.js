@@ -1,6 +1,6 @@
 // Service Worker: speichert alle Dateien, damit die App offline läuft.
 // Nach Änderungen an Dateien die Versionsnummer erhöhen.
-const CACHE = 'lernwelt-v8';
+const CACHE = 'lernwelt-v9';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/silben.js', 'js/vendor/hypher.js', 'js/vendor/hyphenation-de.js', 'js/storage.js', 'js/speech.js', 'js/generators.js', 'js/exercises/multipleChoice.js', 'js/squishyArt.js', 'content/squishies.js',
