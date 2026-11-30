@@ -5,7 +5,7 @@ const defaults = {
   topics: {},            // { themaId: { played: n, correct: n } }
   name: '',             // Name des Kindes, nur lokal gespeichert
   owned: [],             // IDs der gesammelten Squishies
-  settings: { fontScale: 1, readAloud: false, calm: false, showEasy: false, silben: 'deutsch', sounds: true, questionsPerRound: 8, voice: '', rate: 0.9 },
+  settings: { fontScale: 1, readAloud: false, calm: false, showEasy: false, silben: 'deutsch', sounds: true, questionsPerRound: 8, voice: '', rate: 0.9, pitch: 1 },
 };
 
 export function load() {

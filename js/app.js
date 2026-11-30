@@ -2,7 +2,7 @@ import { load, save } from './storage.js';
 import { themen, faecher } from '../content/themen.js';
 import { generators } from './generators.js';
 import { runRound } from './exercises/multipleChoice.js';
-import { speak, stopSpeaking, setVoice, setRate, germanVoices, onVoicesChanged } from './speech.js';
+import { speak, stopSpeaking, setVoice, setRate, setPitch, germanVoices, onVoicesChanged } from './speech.js';
 import { squishies, seltenheit, tueten } from '../content/squishies.js';
 const WUNDERTUETE_PREIS = tueten[0].preis;
 import { squishySvg } from './squishyArt.js';
@@ -15,6 +15,7 @@ const title = document.getElementById('title');
 function applySettings() {
   setVoice(state.settings.voice);
   setRate(state.settings.rate);
+  setPitch(state.settings.pitch);
   document.documentElement.style.setProperty('--font-scale', state.settings.fontScale);
   document.body.classList.toggle('calm', state.settings.calm);
   document.getElementById('starCount').textContent = state.stars;
@@ -101,6 +102,11 @@ function settings() {
     <label>Stimme <span class="voice-row">
       <select id="voice" class="name-input small"></select>
       <button class="speak-btn" id="voiceTest" type="button">▶️ Probe</button></span></label>
+    <label>Stimm-Typ
+      <select id="pitch" class="name-input small">
+        ${[['1.7', '🐭 Mäuschen (sehr hell)'], ['1.35', '🧚 Hell'], ['1', '🙂 Normal'], ['0.7', '🐻 Tief'], ['0.45', '🦁 Sehr tief']]
+          .map(([v, n]) => `<option value="${v}" ${Number(v) === Number(s.pitch) ? 'selected' : ''}>${n}</option>`).join('')}
+      </select></label>
     <label>Vorlese-Tempo <input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${s.rate}"></label>
     <label>Aufgaben automatisch vorlesen (sonst nur mit der Taste 🔊) <input type="checkbox" id="ra" ${s.readAloud ? 'checked' : ''}></label>
     <label>Silbenschrift (Silben blau und rot)
@@ -142,6 +148,7 @@ function settings() {
   fillVoices(); onVoicesChanged(() => voiceSel.isConnected && fillVoices());
   voiceSel.onchange = () => { s.voice = voiceSel.value; save(state); applySettings(); speak('Hallo! So klinge ich.'); };
   bind('rate', 'rate', el => +el.value);
+  app.querySelector('#pitch').onchange = e => { s.pitch = +e.target.value; save(state); applySettings(); speak('Hallo! So klinge ich jetzt.'); };
   app.querySelector('#rate').onchange = () => speak('So schnell lese ich vor.');
   app.querySelector('#voiceTest').onclick = e => { e.preventDefault(); speak('Hallo! Ich lese dir die Aufgaben vor.'); };
   // Zurücksetzen mit Nachfrage auf der Seite (kein Browser-Dialog)

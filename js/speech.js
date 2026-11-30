@@ -2,9 +2,11 @@
 // Stimme und Tempo kommen aus den Einstellungen (setVoice / setRate).
 let voiceName = '';
 let rate = 0.9;
+let pitch = 1;
 
 export function setVoice(name) { voiceName = name || ''; }
 export function setRate(r) { rate = r || 0.9; }
+export function setPitch(p) { pitch = p || 1; }
 
 // Deutsche Stimmen, die auf diesem Gerät installiert sind
 export function germanVoices() {
@@ -27,6 +29,7 @@ function utter(text, onstart, lang = 'de') {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === 'en' ? 'en-GB' : 'de-DE';
   u.rate = rate;
+  u.pitch = pitch;
   const v = lang === 'en' ? englishVoice() : voiceName && germanVoices().find(x => x.name === voiceName);
   if (v) try { u.voice = v; } catch { /* Stimme nicht verfügbar */ }
   if (onstart) u.onstart = onstart;
