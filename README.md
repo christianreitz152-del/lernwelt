@@ -9,3 +9,5 @@ Installierbare Lern-App (PWA), läuft offline auf iPad und Android.
 
 Lokal testen: `python3 -m http.server` im Ordner und `http://localhost:8000` öffnen.
 Installation aufs Tablet: App über HTTPS bereitstellen (z. B. GitHub Pages), im Browser öffnen, „Zum Home-Bildschirm“.
+
+Silbentrennung: [Hypher](https://github.com/bramstein/hypher) (BSD-3-Clause) mit den deutschen Trennmustern aus `hyphenation.de`, in `js/vendor/`.

@@ -89,7 +89,8 @@ export const themen = [
     ],
   },
   {
-    id: 'rechtschreibung', fach: 'lesen', emoji: '✏️', title: 'Richtig schreiben', sub: 'ie, ck, tz, ß …',
+    id: 'rechtschreibung', fach: 'lesen', silben: false, // Wörter ungefärbt, damit die Schreibweise selbst beurteilt wird
+    emoji: '✏️', title: 'Richtig schreiben', sub: 'ie, ck, tz, ß …',
     tasks: [
       q('Welches Wort ist richtig geschrieben?', 'Biene', ['Biene', 'Bine', 'Bihne', 'Beine'], 'Welches Wort ist richtig geschrieben? Gesucht ist: Biene.'),
       q('Welches Wort ist richtig geschrieben?', 'Zucker', ['Zucker', 'Zuker', 'Zukker', 'Tsucker'], 'Welches Wort ist richtig geschrieben? Gesucht ist: Zucker.'),

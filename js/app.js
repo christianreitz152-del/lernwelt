@@ -2,7 +2,7 @@ import { load, save } from './storage.js';
 import { themen, faecher } from '../content/themen.js';
 import { generators } from './generators.js';
 import { runRound } from './exercises/multipleChoice.js';
-import { speak } from './speech.js';
+import { speak, stopSpeaking } from './speech.js';
 import { squishies, seltenheit, tueten } from '../content/squishies.js';
 const WUNDERTUETE_PREIS = tueten[0].preis;
 import { squishySvg } from './squishyArt.js';
@@ -51,7 +51,7 @@ function home() {
     <div class="grid">${themen.filter(t => t.fach === f.id).map(tile).join('')}</div>`).join('');
   if (!state.settings.showEasy) app.innerHTML = faecher.filter(f => themen.some(t => t.fach === f.id && !t.leicht)).map(f => `<h2 class="fach">${f.title}</h2>
     <div class="grid">${themen.filter(t => t.fach === f.id && !t.leicht).map(tile).join('')}</div>`).join('');
-  app.querySelectorAll('.tile').forEach(b => b.onclick = () => play(themen.find(t => t.id === b.dataset.id)));
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => go('play', b.dataset.id));
 }
 
 function buildTasks(thema, n) {
@@ -66,6 +66,7 @@ function play(thema) {
   const tasks = buildTasks(thema, state.settings.questionsPerRound);
   runRound({
     root: app, tasks, settings: state.settings,
+    silben: thema.silben !== false && (state.settings.silben === 'alle' || (state.settings.silben === 'deutsch' && thema.fach === 'lesen')),
     onFinish: ({ correct, total }) => {
       const earned = correct + 2; // 1 Stern pro richtiger Antwort + 2 Bonus fürs Durchhalten
       state.stars += earned;
@@ -80,9 +81,9 @@ function play(thema) {
         <button class="big-btn" id="back">Andere Übung</button>
         ${state.stars >= WUNDERTUETE_PREIS ? '<br><button class="big-btn gift" id="toCol">🎁 Wundertüte öffnen!</button>' : `<p class="sub">Noch ${WUNDERTUETE_PREIS - state.stars} ⭐ bis zur nächsten Wundertüte</p>`}</div>`;
       speak(msg, state.settings.readAloud);
-      app.querySelector('#again').onclick = () => play(thema);
-      app.querySelector('#back').onclick = home;
-      app.querySelector('#toCol')?.addEventListener('click', collection);
+      app.querySelector('#again').onclick = () => go('play', thema.id, true);
+      app.querySelector('#back').onclick = goHome;
+      app.querySelector('#toCol')?.addEventListener('click', () => go('collection', null, true));
     },
   });
 }
@@ -95,6 +96,12 @@ function settings() {
     <label>Name <input id="nm" class="name-input small" maxlength="20" value="${state.name || ''}"></label>
     <label>Schriftgröße <input type="range" id="fs" min="0.8" max="1.6" step="0.1" value="${s.fontScale}"></label>
     <label>Aufgaben automatisch vorlesen (sonst nur mit der Taste 🔊) <input type="checkbox" id="ra" ${s.readAloud ? 'checked' : ''}></label>
+    <label>Silbenschrift (Silben blau und rot)
+      <select id="syl" class="name-input small">
+        <option value="deutsch" ${s.silben === 'deutsch' ? 'selected' : ''}>nur Deutsch</option>
+        <option value="alle" ${s.silben === 'alle' ? 'selected' : ''}>alle Fächer</option>
+        <option value="aus" ${s.silben === 'aus' ? 'selected' : ''}>aus</option>
+      </select></label>
     <label>Leichte Aufwärm-Übungen zeigen (Klasse 1–2) <input type="checkbox" id="easy" ${s.showEasy ? 'checked' : ''}></label>
     <label>Ruhiger Modus (keine Animationen, sanfte Farben) <input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>
     <label>Aufgaben pro Runde <input type="range" id="qpr" min="4" max="15" step="1" value="${s.questionsPerRound}"> <span id="qprv">${s.questionsPerRound}</span></label>
@@ -109,6 +116,7 @@ function settings() {
   bind('ra', 'readAloud', el => el.checked);
   bind('calm', 'calm', el => el.checked);
   bind('easy', 'showEasy', el => el.checked);
+  bind('syl', 'silben', el => el.value);
   bind('qpr', 'questionsPerRound', el => +el.value);
 }
 
@@ -169,6 +177,7 @@ function openGift(tuete) {
       <button class="big-btn" id="toShelf">In die Vitrine stellen</button>
     </div></div>`;
   setTimeout(() => {
+    if (!app.querySelector('.reveal')) return;
     app.querySelector('.gift-bag').hidden = true;
     app.querySelector('.new-squishy').hidden = false;
     const wow = q.rar === 'legendaer' ? 'Wahnsinn, ein legendäres Squishy! ' : q.rar === 'super' ? 'Wow, super selten! ' : 'Juhu! ';
@@ -177,10 +186,39 @@ function openGift(tuete) {
   app.querySelector('#toShelf').onclick = collection;
 }
 
-homeBtn.onclick = home;
-document.getElementById('collectionBtn').onclick = collection;
-document.getElementById('settingsBtn').onclick = settings;
+// ---------- Navigation ----------
+// Jede Seite bekommt einen Eintrag im Browser-Verlauf. So springt die Zurück-Taste
+// des Tablets immer eine Seite zurück statt die App zu verlassen.
+// Die Startseite ist immer der unterste Eintrag (depth 0).
+const views = {
+  home: () => home(),
+  play: id => play(themen.find(t => t.id === id)),
+  settings: () => settings(),
+  collection: () => collection(),
+};
+function render(st) {
+  stopSpeaking();
+  (views[st?.view] || views.home)(st?.arg);
+  window.scrollTo(0, 0);
+}
+function go(view, arg = null, replace = false) {
+  const depth = (history.state?.depth || 0) + (replace ? 0 : 1);
+  const st = { view, arg, depth };
+  replace ? history.replaceState(st, '') : history.pushState(st, '');
+  render(st);
+}
+function goHome() {
+  const d = history.state?.depth || 0;
+  d > 0 ? history.go(-d) : render({ view: 'home' });
+}
+window.addEventListener('popstate', e => render(e.state));
+const goOrStay = view => go(view, null, history.state?.view === view);
+
+homeBtn.onclick = goHome;
+document.getElementById('collectionBtn').onclick = () => goOrStay('collection');
+document.getElementById('settingsBtn').onclick = () => goOrStay('settings');
 applySettings();
+history.replaceState({ view: 'home', depth: 0 }, '');
 state.name ? home() : askName();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

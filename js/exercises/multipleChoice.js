@@ -2,8 +2,9 @@
 // { prompt, say?, answer, options, optionSay? } – options enthält die richtige Antwort.
 // optionSay: { Antwort: 'so wird sie vorgelesen' } für Fälle wie Buchstaben oder Zeichen.
 import { speak, speakAll, stopSpeaking } from '../speech.js';
+import { applySilben } from '../silben.js';
 
-export function runRound({ root, tasks, settings, onFinish }) {
+export function runRound({ root, tasks, settings, silben = false, onFinish }) {
   let i = 0, correct = 0;
 
   function show() {
@@ -21,6 +22,7 @@ export function runRound({ root, tasks, settings, onFinish }) {
         </div>
         <div class="feedback" aria-live="polite"></div>
       </div>`;
+    if (silben) root.querySelectorAll('.question, .answer').forEach(applySilben);
     const sayText = t.say || stripTags(t.prompt);
     const answerBtns = [...root.querySelectorAll('.answer')];
     const spoken = k => (t.optionSay && t.optionSay[options[k]]) || stripTags(String(options[k]));
@@ -51,7 +53,10 @@ export function runRound({ root, tasks, settings, onFinish }) {
           fb.textContent = pick(['Super! 🎉', 'Richtig! ⭐', 'Klasse! 💪', 'Genau! 🌟']);
           speak(fb.textContent.replace(/[^\p{L}! ]/gu, ''), settings.readAloud);
           root.querySelectorAll('.answer').forEach(b => b.disabled = true);
-          setTimeout(() => { i++; i < tasks.length ? show() : onFinish({ correct, total: tasks.length }); }, 1100);
+          setTimeout(() => {
+            if (!btn.isConnected) return; // Seite wurde inzwischen verlassen (z. B. Zurück-Taste)
+            i++; i < tasks.length ? show() : onFinish({ correct, total: tasks.length });
+          }, 1100);
         } else {
           firstTry = false;
           btn.classList.add('wrong');
