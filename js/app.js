@@ -57,9 +57,10 @@ function home() {
 }
 
 function buildTasks(thema, n) {
-  if (thema.generator) return Array.from({ length: n }, () => generators[thema.generator](thema.params || {}));
+  const withLang = t => ({ optionLang: thema.optionLang, ...t }); // z. B. Englisch: Antworten englisch vorlesen
+  if (thema.generator) return Array.from({ length: n }, () => withLang(generators[thema.generator](thema.params || {})));
   const pool = [...thema.tasks].sort(() => Math.random() - 0.5);
-  return pool.slice(0, Math.min(n, pool.length));
+  return pool.slice(0, Math.min(n, pool.length)).map(withLang);
 }
 
 function play(thema) {

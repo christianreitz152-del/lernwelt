@@ -8,6 +8,7 @@ export const faecher = [
   { id: 'lesen', title: '📖 Deutsch' },
   { id: 'mathe', title: '🔢 Mathe' },
   { id: 'sach',  title: '🌍 Sachunterricht' },
+  { id: 'englisch', title: '🇬🇧 Englisch' },
   { id: 'warm',  title: '🌱 Aufwärmen (leicht)' },
 ];
 
@@ -15,6 +16,18 @@ export const faecher = [
 const q = (prompt, answer, options, say, optionSay) => ({ prompt, answer, options, say, optionSay });
 // Lesetext + Frage: Text und Frage werden zusammen angezeigt und vorgelesen.
 const lt = (text, frage, answer, options) => ({ prompt: `<div class="text">${text}</div>${frage}`, say: `${text} ${frage}`, answer, options });
+
+
+// Englisch-Thema aus Wortliste [Bild, Deutsch, Englisch]: Zu jedem Wort gibt es eine
+// Frage „Was heißt … auf Englisch?“ und eine Bildfrage. Falsche Antworten kommen aus derselben Liste.
+function en(id, emoji, title, sub, words) {
+  const others = (w, n) => words.filter(x => x !== w).sort(() => Math.random() - 0.5).slice(0, n).map(x => x[2]);
+  const tasks = words.flatMap(w => [
+    q(`<span class="pic">${w[0]}</span><br>Was heißt <b>${w[1]}</b> auf Englisch?`, w[2], [w[2], ...others(w, 2)], `Was heißt ${w[1]} auf Englisch?`),
+    q(`<span class="pic">${w[0]}</span><br>Wie heißt das auf Englisch?`, w[2], [w[2], ...others(w, 3)], 'Wie heißt das auf Englisch?'),
+  ]);
+  return { id, fach: 'englisch', silben: false, optionLang: 'en', emoji, title: sub, sub: title, tasks };
+}
 
 const geschichten = {
   hund: 'Lea hat einen kleinen Hund. Er heißt Bello und hat braunes Fell. Jeden Morgen gehen Lea und Bello in den Park. Dort spielt Bello am liebsten mit seinem roten Ball. Danach ist er immer sehr müde.',
@@ -232,6 +245,50 @@ export const themen = [
       q('Womit kann man eine kleine Flamme ersticken?', 'mit einer Decke', ['mit einer Decke', 'mit Papier', 'mit Holz']),
       q('Wenn es brennt, solltest du …', 'den Raum verlassen und Hilfe holen', ['den Raum verlassen und Hilfe holen', 'dich verstecken', 'weiterspielen'], 'Wenn es brennt, solltest du ...'),
       q('Was warnt im Haus vor Rauch?', 'der Rauchmelder', ['der Rauchmelder', 'die Klingel', 'der Wecker']),
+    ],
+  },
+
+
+  // ================= ENGLISCH (Anfänger, allererste Stufe) =================
+  // Frage auf Deutsch, Antworten auf Englisch. Die Antworten werden mit englischer Stimme vorgelesen.
+  en('farben', '🎨', 'Colours', 'Farben', [
+    ['🔴', 'rot', 'red'], ['🔵', 'blau', 'blue'], ['🟢', 'grün', 'green'], ['🟡', 'gelb', 'yellow'],
+    ['⚫', 'schwarz', 'black'], ['⚪', 'weiß', 'white'], ['🟠', 'orange', 'orange'], ['🟣', 'lila', 'purple'], ['🩷', 'rosa', 'pink'], ['🟤', 'braun', 'brown'],
+  ]),
+  en('zahlen', '🔢', 'Numbers', 'Zahlen 1–10', [
+    ['1️⃣', 'eins', 'one'], ['2️⃣', 'zwei', 'two'], ['3️⃣', 'drei', 'three'], ['4️⃣', 'vier', 'four'], ['5️⃣', 'fünf', 'five'],
+    ['6️⃣', 'sechs', 'six'], ['7️⃣', 'sieben', 'seven'], ['8️⃣', 'acht', 'eight'], ['9️⃣', 'neun', 'nine'], ['🔟', 'zehn', 'ten'],
+  ]),
+  en('tiere-en', '🐶', 'Animals', 'Tiere', [
+    ['🐶', 'Hund', 'dog'], ['🐱', 'Katze', 'cat'], ['🐭', 'Maus', 'mouse'], ['🐦', 'Vogel', 'bird'], ['🐟', 'Fisch', 'fish'],
+    ['🐴', 'Pferd', 'horse'], ['🐮', 'Kuh', 'cow'], ['🐰', 'Hase', 'rabbit'], ['🐷', 'Schwein', 'pig'], ['🦆', 'Ente', 'duck'],
+  ]),
+  en('familie', '👨‍👩‍👧', 'Family', 'Familie', [
+    ['👩', 'Mama', 'mum'], ['👨', 'Papa', 'dad'], ['👧', 'Schwester', 'sister'], ['👦', 'Bruder', 'brother'],
+    ['👵', 'Oma', 'grandma'], ['👴', 'Opa', 'grandpa'], ['👶', 'Baby', 'baby'],
+  ]),
+  en('essen-en', '🍎', 'Food', 'Essen', [
+    ['🍎', 'Apfel', 'apple'], ['🍌', 'Banane', 'banana'], ['🍞', 'Brot', 'bread'], ['🥛', 'Milch', 'milk'], ['💧', 'Wasser', 'water'],
+    ['🎂', 'Kuchen', 'cake'], ['🥚', 'Ei', 'egg'], ['🧀', 'Käse', 'cheese'], ['🍕', 'Pizza', 'pizza'],
+  ]),
+  en('schule-en', '🎒', 'School', 'Schulsachen', [
+    ['📕', 'Buch', 'book'], ['✏️', 'Bleistift', 'pencil'], ['🖊️', 'Stift', 'pen'], ['🎒', 'Schultasche', 'school bag'],
+    ['📏', 'Lineal', 'ruler'], ['🪑', 'Stuhl', 'chair'], ['✂️', 'Schere', 'scissors'],
+  ]),
+  {
+    id: 'hallo', fach: 'englisch', silben: false, optionLang: 'en', emoji: '👋', title: 'Hello!', sub: 'Begrüßen und Sätze',
+    tasks: [
+      q('👋 Wie sagt man <b>Hallo</b> auf Englisch?', 'Hello', ['Hello', 'Goodbye', 'Thank you'], 'Wie sagt man Hallo auf Englisch?'),
+      q('👋 Wie sagt man <b>Tschüss</b> auf Englisch?', 'Goodbye', ['Goodbye', 'Hello', 'Please'], 'Wie sagt man Tschüss auf Englisch?'),
+      q('🙏 Wie sagt man <b>Danke</b> auf Englisch?', 'Thank you', ['Thank you', 'Sorry', 'Yes'], 'Wie sagt man Danke auf Englisch?'),
+      q('🙂 Wie sagt man <b>Bitte</b> auf Englisch?', 'Please', ['Please', 'No', 'Hello'], 'Wie sagt man Bitte auf Englisch?'),
+      q('👍 Wie sagt man <b>Ja</b> auf Englisch?', 'Yes', ['Yes', 'No', 'Good'], 'Wie sagt man Ja auf Englisch?'),
+      q('👎 Wie sagt man <b>Nein</b> auf Englisch?', 'No', ['No', 'Yes', 'Now'], 'Wie sagt man Nein auf Englisch?'),
+      q('🌅 Wie sagt man <b>Guten Morgen</b> auf Englisch?', 'Good morning', ['Good morning', 'Good night', 'Goodbye'], 'Wie sagt man Guten Morgen auf Englisch?'),
+      q('🌙 Wie sagt man <b>Gute Nacht</b> auf Englisch?', 'Good night', ['Good night', 'Good morning', 'Hello'], 'Wie sagt man Gute Nacht auf Englisch?'),
+      q('❓ Wie fragt man <b>Wie heißt du?</b>', "What's your name?", ["What's your name?", 'How are you?', 'How old are you?'], 'Wie fragt man auf Englisch: Wie heißt du?'),
+      q('🙋 Wie sagt man <b>Ich heiße Tom.</b>', 'My name is Tom.', ['My name is Tom.', 'I am fine.', 'I like Tom.'], 'Wie sagt man auf Englisch: Ich heiße Tom?'),
+      q('😊 Wie sagt man <b>Mir geht es gut.</b>', "I'm fine.", ["I'm fine.", "I'm sad.", "I'm hungry."], 'Wie sagt man auf Englisch: Mir geht es gut?'),
     ],
   },
 

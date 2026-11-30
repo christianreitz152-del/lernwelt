@@ -16,11 +16,18 @@ export function onVoicesChanged(fn) {
   if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', fn);
 }
 
-function utter(text, onstart) {
+// Englische Stimme (bevorzugt britisch, wie in der Schule)
+function englishVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+
+function utter(text, onstart, lang = 'de') {
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'de-DE';
+  u.lang = lang === 'en' ? 'en-GB' : 'de-DE';
   u.rate = rate;
-  const v = voiceName && germanVoices().find(x => x.name === voiceName);
+  const v = lang === 'en' ? englishVoice() : voiceName && germanVoices().find(x => x.name === voiceName);
   if (v) try { u.voice = v; } catch { /* Stimme nicht verfügbar */ }
   if (onstart) u.onstart = onstart;
   return u;
@@ -32,12 +39,12 @@ export function speak(text, enabled = true) {
   speechSynthesis.speak(utter(text));
 }
 
-// Liest mehrere Teile nacheinander vor. parts: [{ text, onstart? }]
+// Liest mehrere Teile nacheinander vor. parts: [{ text, onstart?, lang? ('de' | 'en') }]
 export function speakAll(parts, onend) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   parts.forEach((p, i) => {
-    const u = utter(p.text, p.onstart);
+    const u = utter(p.text, p.onstart, p.lang);
     if (i === parts.length - 1 && onend) { u.onend = onend; u.onerror = onend; }
     speechSynthesis.speak(u);
   });

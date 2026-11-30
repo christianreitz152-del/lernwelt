@@ -32,13 +32,13 @@ export function runRound({ root, tasks, settings, silben = false, onFinish }) {
     const readAll = () => speakAll([
       { text: sayText, onstart: clearHl },
       { text: 'Die Antworten sind:' },
-      ...answerBtns.map((b, k) => ({ text: spoken(k), onstart: () => { clearHl(); b.classList.add('reading'); } })),
+      ...answerBtns.map((b, k) => ({ text: spoken(k), lang: t.optionLang, onstart: () => { clearHl(); b.classList.add('reading'); } })),
     ], clearHl);
     root.querySelector('.speak-btn').onclick = readAll;
     // Kleine Taste neben jeder Antwort: liest nur diese eine Antwort vor.
     root.querySelectorAll('.answer-speak').forEach(sb => sb.onclick = () => {
       const b = answerBtns[+sb.dataset.k];
-      speakAll([{ text: spoken(+sb.dataset.k), onstart: () => { clearHl(); b.classList.add('reading'); } }], clearHl);
+      speakAll([{ text: spoken(+sb.dataset.k), lang: t.optionLang, onstart: () => { clearHl(); b.classList.add('reading'); } }], clearHl);
     });
     if (settings.readAloud) readAll();
 

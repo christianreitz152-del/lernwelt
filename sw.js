@@ -1,7 +1,7 @@
 // Service Worker: speichert alle Dateien, damit die App offline läuft.
 // Strategie „zuerst Netz“: Mit Internet kommt immer die neueste Version,
 // ohne Internet die zuletzt gespeicherte. Neue Dateien in FILES eintragen.
-const CACHE = 'lernwelt-v10';
+const CACHE = 'lernwelt-v11';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/silben.js', 'js/vendor/hypher.js', 'js/vendor/hyphenation-de.js', 'js/storage.js', 'js/speech.js', 'js/generators.js', 'js/exercises/multipleChoice.js', 'js/squishyArt.js', 'content/squishies.js',

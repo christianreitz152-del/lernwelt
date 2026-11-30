@@ -105,3 +105,4 @@ main { padding: 12px 20px 40px; max-width: 900px; margin: 0 auto; }
 body.calm .syl-a { color: #2b59a8; } body.calm .syl-b { color: #b0413e; }
 .reset { margin-top: 24px; border-top: 1px solid #eee; padding-top: 8px; } .big-btn.danger { background: #d63031; font-size: 1rem; }
 .voice-row { display: flex; gap: 8px; align-items: center; } .voice-row .speak-btn { font-size: .9rem; padding: 8px 14px; }
+.question .pic { font-size: 4rem; line-height: 1.3; }
