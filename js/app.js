@@ -1,6 +1,7 @@
 import { load, save } from './storage.js';
-import { themen, faecher } from '../content/themen.js';
-import { generators } from './generators.js';
+import { themen, faecher, themenFuerKlasse } from '../content/themen.js';
+import { pickTasks } from './auswahl.js';
+import { STUFEN } from '../content/helpers.js';
 import { runRound } from './exercises/multipleChoice.js';
 import { speak, stopSpeaking, setVoice, setRate, setPitch, germanVoices, onVoicesChanged } from './speech.js';
 import { squishies, seltenheit, tueten } from '../content/squishies.js';
@@ -50,24 +51,23 @@ function home() {
       <span class="emoji">${t.emoji}</span><strong>${t.title}</strong>
       <span class="sub">${t.sub}${p ? ` · ${p.played}× geübt` : ''}</span></button>`;
   };
-  app.innerHTML = faecher.map(f => `<h2 class="fach">${f.title}</h2>
-    <div class="grid">${themen.filter(t => t.fach === f.id).map(tile).join('')}</div>`).join('');
-  if (!state.settings.showEasy) app.innerHTML = faecher.filter(f => themen.some(t => t.fach === f.id && !t.leicht)).map(f => `<h2 class="fach">${f.title}</h2>
-    <div class="grid">${themen.filter(t => t.fach === f.id && !t.leicht).map(tile).join('')}</div>`).join('');
+  const k = state.settings.klasse, stufe = state.settings.stufe;
+  const eigene = themenFuerKlasse(k);
+  // Für Klassen ohne eigene Inhalte vorerst die Übungen der 3. Klasse zeigen
+  const liste = (eigene || themenFuerKlasse(3)).concat(state.settings.showEasy ? themen.filter(t => t.leicht) : []);
+  const chip = `<button class="level-chip" id="levelChip">🎓 Klasse ${k} · ${STUFEN[stufe]}</button>`;
+  const hinweis = eigene ? '' : `<p class="hinweis">Für Klasse ${k} gibt es noch keine eigenen Übungen. Bis dahin siehst du die Übungen der 3. Klasse.</p>`;
+  app.innerHTML = chip + hinweis + faecher.filter(f => liste.some(t => t.fach === f.id)).map(f => `<h2 class="fach">${f.title}</h2>
+    <div class="grid">${liste.filter(t => t.fach === f.id).map(tile).join('')}</div>`).join('');
+  app.querySelector('#levelChip').onclick = () => go('settings');
   app.querySelectorAll('.tile').forEach(b => b.onclick = () => go('play', b.dataset.id));
-}
-
-function buildTasks(thema, n) {
-  const withLang = t => ({ optionLang: thema.optionLang, ...t }); // z. B. Englisch: Antworten englisch vorlesen
-  if (thema.generator) return Array.from({ length: n }, () => withLang(generators[thema.generator](thema.params || {})));
-  const pool = [...thema.tasks].sort(() => Math.random() - 0.5);
-  return pool.slice(0, Math.min(n, pool.length)).map(withLang);
 }
 
 function play(thema) {
   homeBtn.hidden = false;
   title.textContent = `${thema.emoji} ${thema.title}`;
-  const tasks = buildTasks(thema, state.settings.questionsPerRound);
+  const tasks = pickTasks({ thema, n: state.settings.questionsPerRound, stufe: state.settings.stufe, history: state.history });
+  save(state);
   runRound({
     root: app, tasks, settings: state.settings,
     silben: thema.silben !== false && (state.settings.silben === 'alle' || (state.settings.silben === 'deutsch' && thema.fach === 'lesen')),
@@ -97,6 +97,14 @@ function settings() {
   title.textContent = '⚙️ Einstellungen';
   const s = state.settings;
   app.innerHTML = `<div class="card settings">
+    <label>Klasse
+      <select id="klasse" class="name-input small">
+        ${Array.from({ length: 10 }, (_, i) => i + 1).map(k => `<option value="${k}" ${k === s.klasse ? 'selected' : ''}>${k}. Klasse${themenFuerKlasse(k) ? '' : ' (kommt noch)'}</option>`).join('')}
+      </select></label>
+    <label>Stufe
+      <select id="stufe" class="name-input small">
+        ${Object.entries(STUFEN).map(([v, n]) => `<option value="${v}" ${Number(v) === s.stufe ? 'selected' : ''}>${n}</option>`).join('')}
+      </select></label>
     <label>Name <input id="nm" class="name-input small" maxlength="20" value="${state.name || ''}"></label>
     <label>Schriftgröße <input type="range" id="fs" min="0.8" max="1.6" step="0.1" value="${s.fontScale}"></label>
     <label>Stimme <span class="voice-row">
@@ -138,6 +146,8 @@ function settings() {
   bind('calm', 'calm', el => el.checked);
   bind('easy', 'showEasy', el => el.checked);
   bind('syl', 'silben', el => el.value);
+  bind('klasse', 'klasse', el => +el.value);
+  bind('stufe', 'stufe', el => +el.value);
   // Stimmen dieses Geräts anbieten
   const voiceSel = app.querySelector('#voice');
   const fillVoices = () => {
@@ -156,7 +166,7 @@ function settings() {
   resetBtn.onclick = () => { ask.hidden = false; resetBtn.hidden = true; };
   app.querySelector('#resetNo').onclick = () => { ask.hidden = true; resetBtn.hidden = false; };
   app.querySelector('#resetYes').onclick = () => {
-    state.stars = 0; state.owned = []; state.topics = {};
+    state.stars = 0; state.owned = []; state.topics = {}; state.history = {};
     save(state); applySettings();
     ask.innerHTML = '<p>✅ Alles ist wieder auf 0.</p>';
   };
