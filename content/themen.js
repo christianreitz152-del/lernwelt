@@ -5,18 +5,20 @@ import deutsch3 from './k3/deutsch.js';
 import mathe3 from './k3/mathe.js';
 import sach3 from './k3/sach.js';
 import englisch3 from './k3/englisch.js';
+import pferd from './pferd/pferd.js';
 import warm from './warm.js';
 
 export const faecher = [
   { id: 'lesen', title: '📖 Deutsch' },
   { id: 'mathe', title: '🔢 Mathe' },
   { id: 'sach', title: '🌍 Sachunterricht' },
+  { id: 'pferd', title: '🐴 Sachunterricht: Reiten & Pferdekunde' },
   { id: 'englisch', title: '🇬🇧 Englisch' },
   { id: 'warm', title: '🌱 Aufwärmen (leicht)' },
 ];
 
 export const klassen = {
-  3: [...deutsch3, ...mathe3, ...sach3, ...englisch3],
+  3: [...deutsch3, ...mathe3, ...sach3, ...pferd, ...englisch3],
 };
 
 // Alle Themen (für die Suche nach ID), Aufwärm-Übungen gelten für jede Klasse
