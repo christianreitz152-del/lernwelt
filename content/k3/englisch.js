@@ -64,3 +64,6 @@ export default [
   ]),
   en('hallo', '👋', 'Hello!', 'Begrüßen und Sätze', hallo, { noPic: true }),
 ];
+
+// Auch für andere Klassen nutzbar (content/k4/englisch.js)
+export { en };

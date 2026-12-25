@@ -55,5 +55,5 @@ export function pickTasks({ thema, n, stufe, history }) {
   // Verlauf merken
   const newKeys = chosen.map(taskKey);
   history[thema.id] = seen.filter(k => !newKeys.includes(k)).concat(newKeys).slice(-HISTORY_MAX);
-  return chosen.map(t => trimOptions({ optionLang: thema.optionLang, ...t }, stufe));
+  return chosen.map(t => trimOptions({ optionLang: thema.optionLang, tipp: thema.tipp, ...t }, stufe));
 }
