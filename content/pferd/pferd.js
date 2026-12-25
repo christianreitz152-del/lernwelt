@@ -308,7 +308,7 @@ const gelaende = make([
   ['Ein Pferd in der Gruppe muss anhalten. Was machen die anderen?', 'Alle halten an und warten.', ['Alle galoppieren weiter.', 'Jeder reitet, wohin er will.'], 2],
   ['Wie viel Abstand hält man im Gelände zum Pferd vor sich?', 'mindestens eine Pferdelänge', ['gar keinen', 'nur eine Handbreit'], 1],
   ['Wie reitet man an Fußgängern oder Radfahrern vorbei?', 'im Schritt und freundlich', ['im Galopp ganz nah', 'mit lautem Rufen'], 1],
-  ['Wo darf man im Gelände reiten?', 'nur auf erlaubten Reitwegen', ['quer über jedes Feld', 'auf Gehwegen in der Stadt'], 2],
+  ['Wo darf man im Gelände reiten?', 'nur auf Wegen, auf denen Reiten erlaubt ist', ['quer über jedes Feld', 'auf Gehwegen in der Stadt'], 2],
   ['Warum reitet man nicht über bestellte Felder?', 'Die Pflanzen gehen kaputt.', ['Das Pferd wird zu müde.', 'Das ist zu weich.'], 2],
   ['Wie beginnt und endet jeder Ausritt?', 'im Schritt', ['im Galopp', 'im Rennpass'], 2],
   ['Welchen Sitz nimmt man meistens beim Bergauf-Reiten?', 'den leichten Sitz', ['nach hinten lehnen', 'rückwärts sitzen'], 2],

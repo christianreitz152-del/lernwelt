@@ -121,7 +121,7 @@ export const profi = [
     ['Wie viele Eier lagen im Nest?', 'drei', ['zwei', 'fünf']],
     ['Was bedeutet das leise Piepen?', 'Die Küken sind geschlüpft.', ['Die Eier sind kaputt.', 'Eine Katze ist da.']],
     ['Warum hält Ida Abstand?', 'Damit sie die Vögel nicht stört.', ['Weil sie Angst hat.', 'Weil es regnet.']]]],
-  ['Am Montag sollte die Klasse eigentlich Mathe schreiben. Doch als die Kinder ankamen, war die Schule dunkel. In der Nacht war der Strom ausgefallen. Frau Berg las mit den Kindern stattdessen im Schulgarten ein Buch vor. Die Mathearbeit wurde auf Donnerstag verschoben. Viele Kinder waren erleichtert.', [
+  ['Am Montag sollte die Klasse eigentlich Mathe schreiben. Doch als die Kinder ankamen, war die Schule dunkel. In der Nacht war der Strom ausgefallen. Frau Berg las den Kindern stattdessen im Schulgarten aus einem Buch vor. Die Mathearbeit wurde auf Donnerstag verschoben. Viele Kinder waren erleichtert.', [
     ['Was war in der Nacht passiert?', 'Der Strom war ausgefallen.', ['Es hatte gebrannt.', 'Es hatte geschneit.']],
     ['Wann wird die Mathearbeit geschrieben?', 'am Donnerstag', ['am Montag', 'nie']],
     ['Warum waren viele Kinder erleichtert?', 'Sie hatten mehr Zeit zum Üben.', ['Sie hatten Ferien.', 'Sie durften nach Hause.']]]],
@@ -162,7 +162,7 @@ export const profi = [
     ['Welches Tier bekam Fatima am Ende?', 'eine Katze', ['einen Hund', 'einen Hamster']],
     ['Wo holten sie das Tier?', 'im Tierheim', ['im Zoo', 'beim Bauern']]]],
   ['Im Museum stand ein riesiges Dinosaurierskelett. Es war so lang wie zwei Busse. Der Museumsführer erzählte, dass dieser Dinosaurier nur Pflanzen gefressen hat. Mit seinem langen Hals erreichte er die Blätter hoher Bäume. Die Kinder durften einen echten Zahn anfassen. Er war so groß wie eine Banane.', [
-    ['Wie lang war das Skelett?', 'so lang wie zwei Busse', ['so lang wie ein Fahrrad', 'so lang wie ein Haus hoch']],
+    ['Wie lang war das Skelett?', 'so lang wie zwei Busse', ['so lang wie ein Fahrrad', 'so lang wie zehn Züge']],
     ['Was fraß dieser Dinosaurier?', 'Pflanzen', ['Fleisch', 'Fische']],
     ['Wozu brauchte er den langen Hals?', 'um an hohe Blätter zu kommen', ['um schneller zu laufen', 'um zu schwimmen']]]],
 ];
