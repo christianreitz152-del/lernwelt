@@ -1,5 +1,6 @@
 // Übungstyp: Frage + mehrere Antwortknöpfe. Jede Aufgabe hat
 // { prompt, say?, answer, options, optionSay? } – options enthält die richtige Antwort.
+// tipp: kurze Hilfe, die nach einer falschen Antwort erscheint (mit eigener Vorlese-Taste).
 // optionSay: { Antwort: 'so wird sie vorgelesen' } für Fälle wie Buchstaben oder Zeichen.
 import { speak, speakAll, stopSpeaking } from '../speech.js';
 import { applySilben } from '../silben.js';
@@ -21,6 +22,7 @@ export function runRound({ root, tasks, settings, silben = false, onFinish }) {
             <button class="answer-speak" data-k="${k}" aria-label="Antwort vorlesen">🔊</button></div>`).join('')}
         </div>
         <div class="feedback" aria-live="polite"></div>
+        <div class="tipp" hidden></div>
       </div>`;
     if (silben) root.querySelectorAll('.question, .answer').forEach(applySilben);
     const sayText = t.say || stripTags(t.prompt);
@@ -42,6 +44,16 @@ export function runRound({ root, tasks, settings, silben = false, onFinish }) {
     });
     if (settings.readAloud) readAll();
 
+    const showTipp = (box, text) => {
+      if (!box.hidden) return;
+      box.hidden = false;
+      box.innerHTML = '<span>💡 </span><span class="tipp-text"></span><button class="answer-speak" aria-label="Tipp vorlesen">🔊</button>';
+      const span = box.querySelector('.tipp-text');
+      span.textContent = text;
+      if (silben) applySilben(span);
+      box.querySelector('button').onclick = () => { clearHl(); speak(tippSay(text)); };
+    };
+
     let firstTry = true;
     root.querySelectorAll('.answer').forEach(btn => {
       btn.onclick = () => {
@@ -62,6 +74,7 @@ export function runRound({ root, tasks, settings, silben = false, onFinish }) {
           btn.classList.add('wrong');
           btn.disabled = true;
           fb.textContent = 'Fast! Probier es nochmal.';
+          if (t.tipp) showTipp(root.querySelector('.tipp'), t.tipp);
         }
       };
     });
@@ -71,4 +84,5 @@ export function runRound({ root, tasks, settings, silben = false, onFinish }) {
 
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const tippSay = s => s.replace(/(\d)\u202f(?=\d)/g, '$1').replace(/ · /g, ' mal ').replace(/ : /g, ' geteilt durch ').replace(/ − /g, ' minus ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' ist ');
 const stripTags = s => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, '').trim();
