@@ -50,7 +50,7 @@ const artikelListe = [
   ['Messer', 'das', 2], ['Fenster', 'das', 2], ['Fahrrad', 'das', 2], ['Glas', 'das', 2], ['Heft', 'das', 2], ['Zimmer', 'das', 2], ['Schwein', 'das', 2],
   ['Käse', 'der', 3], ['Schmetterling', 'der', 3], ['Rucksack', 'der', 3], ['Spiegel', 'der', 3], ['Honig', 'der', 3], ['Kürbis', 'der', 3],
   ['Butter', 'die', 3], ['Gurke', 'die', 3], ['Zwiebel', 'die', 3], ['Ameise', 'die', 3], ['Ecke', 'die', 3], ['Kerze', 'die', 3],
-  ['Radiergummi', 'das', 3], ['Kissen', 'das', 3], ['Gewitter', 'das', 3], ['Geschenk', 'das', 3], ['Kaninchen', 'das', 3], ['Mädchen', 'das', 3],
+  ['Krokodil', 'das', 3], ['Kissen', 'das', 3], ['Gewitter', 'das', 3], ['Geschenk', 'das', 3], ['Kaninchen', 'das', 3], ['Mädchen', 'das', 3],
 ];
 function genArtikel({ stufe }) {
   const pool = artikelListe.filter(w => w[2] <= stufe && w[2] >= stufe - 1);
@@ -69,7 +69,7 @@ const mehrzahlListe = [
   ['ein Vogel', 'Vögel', ['Vogels', 'Vögeln'], 2], ['eine Hand', 'Hände', ['Handen', 'Hands'], 2], ['ein Glas', 'Gläser', ['Glase', 'Glasen'], 2],
   ['eine Nacht', 'Nächte', ['Nachten', 'Nachts'], 2], ['ein Zahn', 'Zähne', ['Zahnen', 'Zähner'], 2], ['ein Stuhl', 'Stühle', ['Stuhlen', 'Stühler'], 2],
   ['ein Fuß', 'Füße', ['Fußen', 'Füßer'], 3], ['ein Wurm', 'Würmer', ['Wurme', 'Würme'], 3], ['ein Museum', 'Museen', ['Museums', 'Museumen'], 3],
-  ['ein Kaktus', 'Kakteen', ['Kaktusse', 'Kaktusen'], 3], ['eine Mutter', 'Mütter', ['Muttern', 'Mutters'], 3], ['ein Wald', 'Wälder', ['Walde', 'Walden'], 3],
+  ['ein Kaktus', 'Kakteen', ['Kaktüsse', 'Kaktusen'], 3], ['eine Mutter', 'Mütter', ['Müttern', 'Mutters'], 3], ['ein Wald', 'Wälder', ['Walde', 'Walden'], 3],
   ['ein Bruder', 'Brüder', ['Brudern', 'Bruders'], 3], ['eine Kuh', 'Kühe', ['Kuhen', 'Kühs'], 3],
 ];
 function genMehrzahl({ stufe }) {
@@ -127,7 +127,7 @@ function genZeit({ stufe }) {
 const abcWoerter = ['Apfel', 'Ampel', 'Banane', 'Ball', 'Blume', 'Brot', 'Bus', 'Dach', 'Ente', 'Esel', 'Fisch', 'Frosch', 'Gabel', 'Hase', 'Haus', 'Hose', 'Igel', 'Insel', 'Jacke', 'Kuh', 'Kiwi', 'Lampe', 'Löwe', 'Maus', 'Mond', 'Nase', 'Nest', 'Ofen', 'Pferd', 'Puppe', 'Rose', 'Sonne', 'Schaf', 'Tasse', 'Tiger', 'Uhr', 'Vogel', 'Wolke', 'Zebra', 'Zug'];
 function genAbc({ stufe }) {
   if (stufe === 1 && Math.random() < 0.5) {
-    const abc = 'ABCDEFGHIJKLMNOPRSTUVWZ', i = 1 + Math.floor(Math.random() * (abc.length - 2)), nach = Math.random() < 0.5;
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', i = 1 + Math.floor(Math.random() * (abc.length - 2)), nach = Math.random() < 0.5;
     const ans = nach ? abc[i + 1] : abc[i - 1];
     return q(`Welcher Buchstabe kommt ${nach ? 'nach' : 'vor'} <b>${abc[i]}</b>?`, ans, [...new Set([ans, abc[i], nach ? abc[i - 1] : abc[i + 1], abc[(i + 5) % abc.length]])], `Welcher Buchstabe kommt ${nach ? 'nach' : 'vor'} ${abc[i]}?`);
   }

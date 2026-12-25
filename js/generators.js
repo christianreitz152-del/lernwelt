@@ -103,8 +103,9 @@ export const generators = {
     if (kind === 0 || (kind === 1 && n < 100)) return { prompt: `Wie viele <b>Zehner</b> hat die Zahl <b>${n}</b>?`, say: `Wie viele Zehner hat die Zahl ${n}?`, answer: Math.floor(n / 10) % 10, options: pad([z, e, h].filter(x => x >= 0), () => rnd(0, 9)) };
     if (kind === 1) return { prompt: `${h} Hunderter, ${z} Zehner, ${e} Einer.<br>Welche Zahl ist das?`, say: `${h} Hunderter, ${z} Zehner, ${e} Einer. Welche Zahl ist das?`, answer: n, options: pad([n, h * 100 + e * 10 + z, z * 100 + h * 10 + e, e * 100 + z * 10 + h].filter(x => x >= 100), () => n + pickOne([10, -10, 100, -100, 1])) };
     if (kind === 2) {
-      const m = rnd(Math.max(11, n - 300), n + 300), o = rnd(11, 999), big = Math.max(n, m, o);
-      return { prompt: 'Welche Zahl ist am <b>größten</b>?', say: 'Welche Zahl ist am größten?', answer: big, options: pad([n, m, o], () => rnd(11, 999)) };
+      // Erst alle vier Zahlen festlegen, dann die größte bestimmen (nie umgekehrt)
+      const zahlen = pad([n, rnd(Math.max(11, n - 300), Math.min(999, n + 300))], () => rnd(11, 999));
+      return { prompt: 'Welche Zahl ist am <b>größten</b>?', say: 'Welche Zahl ist am größten?', answer: Math.max(...zahlen), options: zahlen };
     }
     // Profi: Nachbarzahlen / Zahlenstrahl
     const step = pickOne([10, 100]), ans = n + step;
@@ -168,7 +169,7 @@ export const generators = {
     }
     const pay = pickOne(stufe === 1 ? [1000, 2000] : stufe === 2 ? [500, 1000, 2000] : [1000, 2000, 5000]);
     const price = stufe === 1 ? rnd(1, pay / 100 - 1) * 100 : stufe === 2 ? rnd(2, pay / 10 - 1) * 10 : rnd(101, pay - 1);
-    const ans = pay - price, opts = [...new Set([ans, ans + unit, ans - unit, ans + 100])].filter(v => v > 0);
+    const ans = pay - price, opts = pad([ans, ans + unit, ans - unit, ans + 100].filter(v => v > 0), () => ans + unit * rnd(2, 5));
     const what = pickOne(['ein Buch', 'ein Spiel', 'eine Tasche', 'ein Puzzle', 'Malstifte']);
     return { prompt: `Du kaufst ${what} für <b>${euro(price)}</b> und bezahlst mit <b>${euro(pay)}</b>.<br>Wie viel Rückgeld bekommst du?`, say: `Du kaufst ${what} für ${sayEuro(price)} und bezahlst mit ${sayEuro(pay)}. Wie viel Rückgeld bekommst du?`, answer: euro(ans), options: opts.map(euro), optionSay: euroSay(opts) };
   },
@@ -204,7 +205,7 @@ export const generators = {
       [[2, 3], () => { const s = pickOne([5, 8, 10, 12]), d = rnd(3, 7); return [`${n} liest jeden Tag ${s} Seiten. Wie viele Seiten liest ${n} in ${d} Tagen?`, s * d, [s, 10]]; }],
       [[2, 3], () => { const p = rnd(30, 60), u = rnd(11, p - 10); return [`Ein Bus hat ${p} Plätze. ${u} Plätze sind besetzt. Wie viele Plätze sind noch frei?`, p - u, [10, 1]]; }],
       [[3], () => { const r = pickOne([4, 5, 6]), s = rnd(5, 9), f = rnd(2, 6); return [`Im Kino gibt es ${r} Reihen mit je ${s} Plätzen. ${f} Plätze sind noch frei. Wie viele Plätze sind besetzt?`, r * s - f, [1, s]]; }],
-      [[3], () => { const g = rnd(40, 90), a = rnd(10, 25), b = rnd(10, 25); return [`${n} hat ${g} €. ${n} kauft ein Buch für ${a} € und ein Spiel für ${b} €. Wie viel Geld hat ${n} noch?`, g - a - b, [10, 1]]; }],
+      [[3], () => { const g = rnd(55, 95), a = rnd(10, 25), b = rnd(10, 25); return [`${n} hat ${g} €. ${n} kauft ein Buch für ${a} € und ein Spiel für ${b} €. Wie viel Geld hat ${n} noch?`, g - a - b, [10, 1]]; }],
       [[3], () => { const k = pickOne([3, 4, 6]), p = pickOne([2, 3, 4]); return [`Ein Eis kostet ${p} €. ${k} Kinder kaufen je 2 Eis. Wie viel bezahlen sie zusammen?`, k * 2 * p, [p, 2]]; }],
       [[3], () => { const t = rnd(3, 6) * 100, h = t / 2 + rnd(1, 9) * 10; return [`Eine Schule hat ${t} Kinder. ${h} davon fahren mit dem Bus. Wie viele kommen nicht mit dem Bus?`, t - h, [10, 100]]; }],
     ].filter(([st]) => st.includes(stufe));
