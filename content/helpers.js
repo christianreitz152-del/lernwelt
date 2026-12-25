@@ -9,3 +9,8 @@ export const q = (prompt, answer, options, say, optionSay, extra = {}) => ({ pro
 
 // Stufe: 1 = Anfänger, 2 = Fortgeschrittener, 3 = Profi
 export const STUFEN = { 1: 'Anfänger', 2: 'Fortgeschrittener', 3: 'Profi' };
+
+// Feste Fragen aus einer Liste: [Frage, richtig, [falsch], Stufe, Tipp (optional)]
+export const fragen = (rows, tipp) => rows.map(([frage, richtig, falsch, stufe, eigenerTipp]) =>
+  q(frage, richtig, [richtig, ...falsch], frage.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').replace(/…$/, '...'), undefined,
+    { stufe, ...(eigenerTipp || tipp ? { tipp: eigenerTipp || tipp } : {}) }));

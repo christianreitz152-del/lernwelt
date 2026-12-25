@@ -1,5 +1,5 @@
 import { load, save } from './storage.js';
-import { themen, faecher, themenFuerKlasse } from '../content/themen.js';
+import { themen, faecher, klassen, themenFuerKlasse } from '../content/themen.js';
 import { pickTasks } from './auswahl.js';
 import { STUFEN } from '../content/helpers.js';
 import { runRound } from './exercises/multipleChoice.js';
@@ -42,6 +42,7 @@ function askName() {
   app.querySelector('#nameInput').onkeydown = e => e.key === 'Enter' && ok();
 }
 
+let levelOffen = false; // Auswahl für Klasse und Stufe aufgeklappt?
 function home() {
   homeBtn.hidden = true;
   title.textContent = state.name ? `Hallo ${state.name}!` : 'Hallo!';
@@ -55,11 +56,21 @@ function home() {
   const eigene = themenFuerKlasse(k);
   // Für Klassen ohne eigene Inhalte vorerst die Übungen der 3. Klasse zeigen
   const liste = (eigene || themenFuerKlasse(3)).concat(state.settings.showEasy ? themen.filter(t => t.leicht) : []);
-  const chip = `<button class="level-chip" id="levelChip">🎓 Klasse ${k} · ${STUFEN[stufe]}</button>`;
+  // Klasse und Stufe lassen sich direkt oben auf der Startseite umstellen
+  const wahl = (art, wert, text, an) => `<button class="level-btn ${an ? 'on' : ''}" data-${art}="${wert}" aria-pressed="${an}">${text}</button>`;
+  const chip = `<button class="level-chip" id="levelChip" aria-expanded="${levelOffen}">🎓 Klasse ${k} · ${STUFEN[stufe]} ${levelOffen ? '▴' : '▾'}</button>
+    <div class="level-panel" ${levelOffen ? '' : 'hidden'}>
+      <div class="level-row">${Object.keys(klassen).map(x => wahl('klasse', x, `${x}. Klasse`, +x === k)).join('')}</div>
+      <div class="level-row">${Object.entries(STUFEN).map(([v, n]) => wahl('stufe', v, n, +v === stufe)).join('')}</div>
+    </div>`;
   const hinweis = eigene ? '' : `<p class="hinweis">Für Klasse ${k} gibt es noch keine eigenen Übungen. Bis dahin siehst du die Übungen der 3. Klasse.</p>`;
   app.innerHTML = chip + hinweis + faecher.filter(f => liste.some(t => t.fach === f.id)).map(f => `<h2 class="fach">${f.title}</h2>
     <div class="grid">${liste.filter(t => t.fach === f.id).map(tile).join('')}</div>`).join('');
-  app.querySelector('#levelChip').onclick = () => go('settings');
+  app.querySelector('#levelChip').onclick = () => { levelOffen = !levelOffen; home(); };
+  app.querySelectorAll('.level-btn').forEach(b => b.onclick = () => {
+    if (b.dataset.klasse) state.settings.klasse = +b.dataset.klasse; else state.settings.stufe = +b.dataset.stufe;
+    save(state); home();
+  });
   app.querySelectorAll('.tile').forEach(b => b.onclick = () => go('play', b.dataset.id));
 }
 
@@ -70,7 +81,7 @@ function play(thema) {
   save(state);
   runRound({
     root: app, tasks, settings: state.settings,
-    silben: thema.silben !== false && (state.settings.silben === 'alle' || (state.settings.silben === 'deutsch' && thema.fach === 'lesen')),
+    silben: thema.silben !== false && (state.settings.silben === 'alle' || (state.settings.silben === 'deutsch' && ['lesen', 'sprache'].includes(thema.fach))),
     onFinish: ({ correct, total }) => {
       const earned = correct + 2; // 1 Stern pro richtiger Antwort + 2 Bonus fürs Durchhalten
       state.stars += earned;
